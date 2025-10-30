@@ -33,10 +33,10 @@ def upload():
         # pdfplumber can accept a file object
         text = extract_text_from_pdf(file)
     else:
-        text = file.read().decode("utf-8", errors="ignore")
-        if not text:  # if utf-8 fails, try utf-16
+        text = file.read().decode("utf-16", errors="ignore")
+        if not text:  # if utf-16 fails, try utf-8
             file.seek(0)
-            text = file.read().decode("utf-16", errors="ignore")
+            text = file.read().decode("utf-8", errors="ignore")
     score, matches = score_resume_against_jd(text, jd)
     result = {
         "filename": filename,
@@ -46,11 +46,17 @@ def upload():
         "resume_text": text,
     }
     # Save to MongoDB
-    results_collection.insert_one(result)
-    # Also save JSON result for backward compatibility
+    inserted = results_collection.insert_one(result)
+    # Also save JSON result for backward compatibility (without _id to avoid serialization issues)
     outpath = os.path.join(DATA_DIR, f"{filename}.json")
     with open(outpath, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+        json.dump({
+            "filename": filename,
+            "score": score,
+            "matches": matches,
+            "job_description": jd,
+            "resume_text": text,
+        }, f, ensure_ascii=False, indent=2)
     return render_template("result.html", result=result, jd=jd, resume_text=text)
 
 

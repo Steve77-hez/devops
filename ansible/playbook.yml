@@ -4,7 +4,7 @@
   become: yes
   vars:
     app_dir: /opt/resume-screening
-    repo_url: https://github.com/your-username/resume-screening.git  # Replace with actual repo URL
+    repo_url: https://github.com/caroline636/devopsproject   # Replace with actual repo URL
 
   tasks:
     - name: Update apt cache
